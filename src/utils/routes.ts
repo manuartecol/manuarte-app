@@ -18,5 +18,6 @@ export const ROUTES = {
 	STOCK_ITEM_HISTORY: '/admin/stock/[shopSlug]/historial',
 	TRANSACTIONS: '/admin/movimientos-stock',
 	FINANCIAL_FLOW_SHOPS: '/admin/flujo-financiero',
-	FINANCIAL_FLOW: '/admin/flujo-financiero/[shopSlug]'
+	FINANCIAL_FLOW: '/admin/flujo-financiero/[shopSlug]',
+	GEMA: '/admin/gema'
 };

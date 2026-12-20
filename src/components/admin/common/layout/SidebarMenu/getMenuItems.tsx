@@ -4,7 +4,11 @@ import { BsBoxes } from 'react-icons/bs';
 import { PiUsersThree, PiInvoice, PiChartLineUpBold } from 'react-icons/pi';
 import { TbFileDollar, TbLogout2 } from 'react-icons/tb';
 import { GiCardboardBox } from 'react-icons/gi';
-import { RiExchangeBoxLine, RiUserSettingsLine } from 'react-icons/ri';
+import {
+	RiExchangeBoxLine,
+	RiRobot2Line,
+	RiUserSettingsLine
+} from 'react-icons/ri';
 import { Session } from 'next-auth';
 import { AUTH_RULES } from '@/utils/auth';
 import { ROUTES } from '@/utils/routes';
@@ -18,7 +22,8 @@ const {
 	BILLING_SHOPS,
 	STOCKS,
 	TRANSACTIONS,
-	FINANCIAL_FLOW_SHOPS
+	FINANCIAL_FLOW_SHOPS,
+	GEMA
 } = ROUTES;
 
 const getMenuItems = (session: Session) => {
@@ -117,6 +122,15 @@ export const allMenuItems = (
 			icon: <PiUsersThree style={{ fontSize: 20 }} />,
 			label: <Link href={CUSTOMERS}>Clientes</Link>,
 			path: CUSTOMERS
+		},
+		// Junto a Clientes: Gema atiende las conversaciones con los clientes, y en
+		// este lugar el menú sigue el recorrido de una venta (cliente, conversación,
+		// cotización, factura).
+		{
+			key: '10',
+			icon: <RiRobot2Line style={{ fontSize: 20 }} />,
+			label: <Link href={GEMA}>Gema</Link>,
+			path: GEMA
 		},
 		{
 			key: '5',

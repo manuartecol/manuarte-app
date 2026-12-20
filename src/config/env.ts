@@ -16,6 +16,7 @@ export const ENV = {
 		TRANSACTIONS: '/transactions',
 		CITIES: '/cities',
 		CASH_SESSION: '/cash-sessions',
+		WHATSAPP_CONVERSATIONS: '/whatsapp-conversations',
 		WA_SEND_QUOTE: (serialNumber: string) =>
 			`/docs/${serialNumber}/send-quote-pdf`,
 		WA_SEND_BILLING: (serialNumber: string) =>
