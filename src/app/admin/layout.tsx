@@ -11,9 +11,9 @@ import { useSession } from 'next-auth/react';
 import SidebarMenu from '../../components/admin/common/layout/SidebarMenu';
 import CustomModal from '@/components/admin/common/layout/Modal';
 import CustomDrawer from '@/components/admin/common/layout/Drawer';
+import SigmaLogo from '@/components/common/SigmaLogo';
 import store from '@/reducers/store';
 import { formatToTitleCase } from '@/utils/formats';
-import Image from 'next/image';
 
 const { Header, Sider, Content } = Layout;
 
@@ -58,19 +58,16 @@ const AdminLayout = ({
 						queda fijo arriba y solo el menú desplaza
 					*/}
 					<div className='flex flex-col h-full'>
-						<h1 className='shrink-0 text-center p-4 text-2xl text-white font-bold'>
-							{collapsed ? (
-								'M'
-							) : (
-								<Image
-									src='/logo-manuarte.png'
-									className='w-[150px] object-contain mb-6'
-									alt='login-image'
-									width={466}
-									height={230}
-									priority
-								/>
-							)}
+						<h1
+							className={`shrink-0 h-14 mb-2 flex items-center ${
+								collapsed ? 'justify-center' : 'pl-[26px]'
+							}`}
+						>
+							<SigmaLogo
+								background='dark'
+								collapsed={collapsed}
+								className='text-2xl'
+							/>
 						</h1>
 						<div className='flex-1 min-h-0 overflow-y-auto overflow-x-hidden sidebar-scrollbar'>
 							<SidebarMenu session={session} />

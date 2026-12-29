@@ -65,19 +65,14 @@ const LoginForm = () => {
 	};
 
 	return (
-		<div className='m-auto max-w-[400px] w-full px-8 py-4 rounded-lg max-md:shadow-2xl'>
+		<div className='m-auto max-w-[400px] w-full px-8 py-4 max-md:py-8 rounded-lg max-md:shadow-2xl'>
 			<Form
 				form={form}
 				name='login'
 				className='flex flex-col gap-3'
 				onFinish={values => handleSubmit(values)}
 			>
-				<div className='mb-8 text-center'>
-					<h3 className='mb-2 text-gray-800 text-3xl font-bold'>
-						Inicio de Sesión
-					</h3>
-					<p>Ingresa tu email y contraseña:</p>
-				</div>
+				<h1 className='sr-only'>Inicio de sesión</h1>
 
 				<Form.Item
 					name='email'
@@ -103,7 +98,7 @@ const LoginForm = () => {
 					/>
 				</Form.Item>
 
-				<Form.Item>
+				<Form.Item style={{ marginBottom: 0 }}>
 					<Button
 						block
 						type='primary'
