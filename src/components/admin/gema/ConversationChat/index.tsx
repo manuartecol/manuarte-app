@@ -39,6 +39,8 @@ const INTENT_NOTE: Record<string, string> = {
 	'skipped:paused': 'Gema en pausa: lo atiende un vendedor',
 	'skipped:allowlist': 'Gema no activa para este número',
 	'skipped:off_hours': 'Fuera de horario: Gema no responde',
+	'skipped:no_reply': 'No espera respuesta',
+	staff_pending: 'Queda para un vendedor',
 	'test_command:resume': 'Comando de prueba: reactiva a Gema',
 	human_document: 'Enviado desde el panel'
 };
