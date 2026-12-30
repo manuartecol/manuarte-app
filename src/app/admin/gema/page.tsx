@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, DatePicker, Input, Segmented } from 'antd';
 import dayjs, { Dayjs } from 'dayjs';
 import GemaStats from '@/components/admin/gema/GemaStats';
@@ -10,9 +10,11 @@ import {
 	UnansweredQuestionsModal
 } from '@/components/admin/gema/IssueModals';
 import { gemaErrorMessage, gemaServices } from '@/services/gemaServices';
+import useAutoRefresh from '@/hooks/useAutoRefresh';
 import {
 	ConversationStats,
 	ConversationSummary,
+	REFRESH_MS,
 	StateFilter,
 	STATE_META
 } from '@/components/admin/gema/types';
@@ -21,10 +23,10 @@ const { RangePicker } = DatePicker;
 
 const STATE_OPTIONS: { label: string; value: StateFilter }[] = [
 	{ label: 'Todas', value: 'all' },
-	{ label: 'Gema', value: 'ai' },
-	{ label: 'Vendedor', value: 'human' },
 	{ label: STATE_META.unanswered.label, value: 'unanswered' },
-	{ label: STATE_META.inactive.label, value: 'inactive' }
+	{ label: STATE_META.ai.label, value: 'ai' },
+	{ label: STATE_META.handed_off.label, value: 'handed_off' },
+	{ label: STATE_META.human.label, value: 'human' }
 ];
 
 const DEFAULT_PAGE_SIZE = 20;
@@ -73,45 +75,67 @@ const GemaPage = () => {
 		return () => clearTimeout(timer);
 	}, [searchInput]);
 
-	useEffect(() => {
-		const request = ++statsRequest.current;
-		setIsLoadingStats(true);
-		gemaServices
-			.getStats(range)
-			.then(data => {
-				if (request === statsRequest.current) setStats(data);
-			})
-			.catch(err => {
-				if (request !== statsRequest.current) return;
-				setStats(undefined);
-				setError(gemaErrorMessage(err));
-			})
-			.finally(() => {
-				if (request === statsRequest.current) setIsLoadingStats(false);
-			});
-	}, [range]);
+	// En segundo plano no se muestra la carga ni se borra lo que ya se ve si falla.
+	const loadStats = useCallback(
+		(isBackground = false) => {
+			const request = ++statsRequest.current;
+			if (!isBackground) setIsLoadingStats(true);
+			return gemaServices
+				.getStats(range)
+				.then(data => {
+					if (request === statsRequest.current) setStats(data);
+				})
+				.catch(err => {
+					if (request !== statsRequest.current) return;
+					if (!isBackground) setStats(undefined);
+					setError(gemaErrorMessage(err));
+				})
+				.finally(() => {
+					if (request === statsRequest.current) setIsLoadingStats(false);
+				});
+		},
+		[range]
+	);
+
+	const loadList = useCallback(
+		(isBackground = false) => {
+			const request = ++listRequest.current;
+			if (!isBackground) setIsLoadingList(true);
+			return gemaServices
+				.getConversations({ ...range, state, search, page, pageSize })
+				.then(data => {
+					if (request !== listRequest.current) return;
+					setConversations(data.conversations);
+					setTotal(data.total);
+					setError(null);
+				})
+				.catch(err => {
+					if (request !== listRequest.current) return;
+					if (!isBackground) {
+						setConversations([]);
+						setTotal(0);
+					}
+					setError(gemaErrorMessage(err));
+				})
+				.finally(() => {
+					if (request === listRequest.current) setIsLoadingList(false);
+				});
+		},
+		[range, state, search, page, pageSize]
+	);
 
 	useEffect(() => {
-		const request = ++listRequest.current;
-		setIsLoadingList(true);
-		gemaServices
-			.getConversations({ ...range, state, search, page, pageSize })
-			.then(data => {
-				if (request !== listRequest.current) return;
-				setConversations(data.conversations);
-				setTotal(data.total);
-				setError(null);
-			})
-			.catch(err => {
-				if (request !== listRequest.current) return;
-				setConversations([]);
-				setTotal(0);
-				setError(gemaErrorMessage(err));
-			})
-			.finally(() => {
-				if (request === listRequest.current) setIsLoadingList(false);
-			});
-	}, [range, state, search, page, pageSize]);
+		loadStats();
+	}, [loadStats]);
+
+	useEffect(() => {
+		loadList();
+	}, [loadList]);
+
+	useAutoRefresh(() => {
+		loadStats(true);
+		loadList(true);
+	}, REFRESH_MS);
 
 	const handleDatesChange = (values: [Dayjs | null, Dayjs | null] | null) => {
 		if (!values?.[0] || !values?.[1]) return;

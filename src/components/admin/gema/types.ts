@@ -1,5 +1,5 @@
-/** Estado de una conversación. Cada una cae en uno solo. */
-export type ConversationState = 'ai' | 'human' | 'unanswered' | 'inactive';
+/** Quién lleva la conversación ahora. Cada una cae en un solo estado. */
+export type ConversationState = 'ai' | 'handed_off' | 'human' | 'unanswered';
 
 export type StateFilter = ConversationState | 'all';
 
@@ -22,6 +22,8 @@ export interface ConversationSummary {
 	aiCount: number;
 	humanCount: number;
 	documentCount: number;
+	/** Desde cuándo espera el cliente. Solo en `unanswered`. */
+	waitingSince: string | null;
 	state: ConversationState;
 }
 
@@ -37,9 +39,9 @@ export interface ConversationMessage {
 export interface ConversationStats {
 	conversations: number;
 	ai: number;
+	handed_off: number;
 	human: number;
 	unanswered: number;
-	inactive: number;
 	unansweredQuestions: number;
 	failedDeliveries: number;
 }
@@ -65,8 +67,11 @@ export const STATE_META: Record<
 	ConversationState,
 	{ label: string; tagColor: string }
 > = {
-	ai: { label: 'Resuelta por Gema', tagColor: 'green' },
-	human: { label: 'Pasó a un vendedor', tagColor: 'blue' },
-	unanswered: { label: 'Sin responder', tagColor: 'red' },
-	inactive: { label: 'Gema no activa', tagColor: 'default' }
+	unanswered: { label: 'Esperando respuesta', tagColor: 'red' },
+	ai: { label: 'Con Gema', tagColor: 'green' },
+	handed_off: { label: 'Pasó a un vendedor', tagColor: 'purple' },
+	human: { label: 'Con vendedor', tagColor: 'blue' }
 };
+
+/** Cada cuánto se actualiza el panel solo. */
+export const REFRESH_MS = 60 * 1000;

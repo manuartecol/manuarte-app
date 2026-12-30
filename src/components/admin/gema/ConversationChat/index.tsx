@@ -4,7 +4,8 @@ import { Alert, Button, Drawer, Empty, Spin, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { useMediaQuery } from 'react-responsive';
 import { gemaErrorMessage, gemaServices } from '@/services/gemaServices';
-import { ConversationMessage, ConversationSummary } from '../types';
+import useAutoRefresh from '@/hooks/useAutoRefresh';
+import { ConversationMessage, ConversationSummary, REFRESH_MS } from '../types';
 
 /**
  * Lo que entra es del cliente; lo que sale lo escribió Gema o una persona.
@@ -43,6 +44,23 @@ const INTENT_NOTE: Record<string, string> = {
 	staff_pending: 'Queda para un vendedor',
 	'test_command:resume': 'Comando de prueba: reactiva a Gema',
 	human_document: 'Enviado desde el panel'
+};
+
+/** Distancia al final, en px, en la que se considera que se está leyendo lo último. */
+const NEAR_BOTTOM_PX = 80;
+
+/**
+ * Suma los mensajes nuevos a los que ya se ven, sin quitar los anteriores que se
+ * hayan cargado. Si llegaron tantos que no se tocan, quedan solo los recientes.
+ */
+const mergeLatest = (
+	current: ConversationMessage[],
+	latest: ConversationMessage[]
+) => {
+	const start = latest.length
+		? current.findIndex(m => m.id === latest[0].id)
+		: -1;
+	return start === -1 ? null : [...current.slice(0, start), ...latest];
 };
 
 /**
@@ -85,6 +103,10 @@ const ConversationChat = ({ conversation, onClose }: ConversationChatProps) => {
 		{ kind: 'bottom' } | { kind: 'keep'; prevHeight: number } | null
 	>(null);
 
+	// Para descartar una actualización que llega cuando ya se abrió otro chat.
+	const openedRef = useRef(conversation);
+	openedRef.current = conversation;
+
 	const scrollBody = () =>
 		bottomRef.current?.closest('.ant-drawer-body') as HTMLElement | null;
 
@@ -122,6 +144,32 @@ const ConversationChat = ({ conversation, onClose }: ConversationChatProps) => {
 			cancelled = true;
 		};
 	}, [conversation]);
+
+	const refresh = async () => {
+		if (!conversation || isLoading || isLoadingMore) return;
+		const opened = conversation;
+		try {
+			const data = await gemaServices.getMessages(
+				opened.botPhoneNumberId,
+				opened.phoneNumber
+			);
+			if (openedRef.current !== opened) return;
+			const body = scrollBody();
+			// Quien lee mensajes de más arriba se queda donde está.
+			if (
+				body &&
+				body.scrollHeight - body.scrollTop - body.clientHeight < NEAR_BOTTOM_PX
+			) {
+				scrollAction.current = { kind: 'bottom' };
+			}
+			if (!mergeLatest(messages, data.messages)) setHasMore(data.hasMore);
+			setMessages(prev => mergeLatest(prev, data.messages) ?? data.messages);
+			setError(null);
+		} catch (err) {
+			if (openedRef.current === opened) setError(gemaErrorMessage(err));
+		}
+	};
+	useAutoRefresh(refresh, REFRESH_MS, !!conversation);
 
 	const loadOlder = async () => {
 		if (!conversation || messages.length === 0) return;

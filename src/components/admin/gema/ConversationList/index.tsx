@@ -12,6 +12,17 @@ const SOURCE_LABEL: Record<NonNullable<MessageSource>, string> = {
 /** Quita los `*` de la negrita de WhatsApp: en una línea truncada estorban. */
 const plainText = (text: string) => text.replace(/\*([^*\n]+)\*/g, '$1');
 
+/** "hace 25 min", "hace 3 h", "hace 2 días". */
+const timeAgo = (date: string) => {
+	const minutes = Math.max(0, dayjs().diff(date, 'minute'));
+	if (minutes < 1) return 'hace un momento';
+	if (minutes < 60) return `hace ${minutes} min`;
+	const hours = Math.floor(minutes / 60);
+	if (hours < 24) return `hace ${hours} h`;
+	const days = Math.floor(hours / 24);
+	return `hace ${days} ${days === 1 ? 'día' : 'días'}`;
+};
+
 interface ConversationListProps {
 	conversations: ConversationSummary[];
 	total: number;
@@ -86,11 +97,23 @@ const ConversationList = ({
 		},
 		{
 			title: 'Estado',
-			dataIndex: 'state',
-			width: 160,
-			render: (state: ConversationSummary['state']) => (
-				<Tag color={STATE_META[state].tagColor}>{STATE_META[state].label}</Tag>
-			)
+			key: 'state',
+			width: 180,
+			render: (_, c) => {
+				const meta = STATE_META[c.state];
+				// Un estado que esta versión del panel no conoce
+				if (!meta) return null;
+				return (
+					<div className='flex flex-col items-start gap-0.5'>
+						<Tag color={meta.tagColor}>{meta.label}</Tag>
+						{c.waitingSince ? (
+							<span className='text-xs text-gray-500'>
+								{timeAgo(c.waitingSince)}
+							</span>
+						) : null}
+					</div>
+				);
+			}
 		}
 	];
 

@@ -5,7 +5,7 @@ import {
 	PiRobot,
 	PiUserSwitch,
 	PiHourglassMedium,
-	PiPauseCircle,
+	PiHeadset,
 	PiQuestion,
 	PiWarningCircle
 } from 'react-icons/pi';
@@ -27,28 +27,28 @@ const STATE_WIDGETS: {
 		icon: <PiChatsCircle className={`${ICON_CLASS} text-sky-500`} />
 	},
 	{
-		filter: 'ai',
-		statKey: 'ai',
-		label: STATE_META.ai.label,
-		icon: <PiRobot className={`${ICON_CLASS} text-emerald-500`} />
-	},
-	{
-		filter: 'human',
-		statKey: 'human',
-		label: STATE_META.human.label,
-		icon: <PiUserSwitch className={`${ICON_CLASS} text-indigo-500`} />
-	},
-	{
 		filter: 'unanswered',
 		statKey: 'unanswered',
 		label: STATE_META.unanswered.label,
 		icon: <PiHourglassMedium className={`${ICON_CLASS} text-red-500`} />
 	},
 	{
-		filter: 'inactive',
-		statKey: 'inactive',
-		label: STATE_META.inactive.label,
-		icon: <PiPauseCircle className={`${ICON_CLASS} text-gray-400`} />
+		filter: 'ai',
+		statKey: 'ai',
+		label: STATE_META.ai.label,
+		icon: <PiRobot className={`${ICON_CLASS} text-emerald-500`} />
+	},
+	{
+		filter: 'handed_off',
+		statKey: 'handed_off',
+		label: STATE_META.handed_off.label,
+		icon: <PiUserSwitch className={`${ICON_CLASS} text-purple-500`} />
+	},
+	{
+		filter: 'human',
+		statKey: 'human',
+		label: STATE_META.human.label,
+		icon: <PiHeadset className={`${ICON_CLASS} text-blue-500`} />
 	}
 ];
 
